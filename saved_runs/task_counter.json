@@ -1,0 +1,42 @@
+{
+  "case_id": "task_counter",
+  "task": "Investigate this program and explain the most important result to a beginner.",
+  "model": "gemini-3.5-flash-lite",
+  "mode": "live",
+  "timestamp": "2026-12-08T17:11:09",
+  "trace": [
+    {
+      "kind": "tool",
+      "action": "inspect_case",
+      "reason": "Let's inspect the requirements and code for task_counter first!",
+      "summary": "read 4 requirements, source and tests",
+      "result": "{\n \"requirements\": [\n  \"Input is a list of dictionaries, each containing a boolean done field.\",\n  \"Return the number of tasks with done equal to True.\",\n  \"Return zero for an empty list.\",\n  \"A false done value must not be counted.\"\n ],\n \"source_code\": \"def count_completed(tasks):\\n    return sum(1 for task in tasks if task[\\\"done\\\"])\\n\"\n}",
+      "next": "Result sent back to the model; it decides the next step."
+    },
+    {
+      "kind": "tool",
+      "action": "run_checks",
+      "reason": "Let's run the tests to see if our task counter works correctly!",
+      "summary": "status=passed, exit_code=0",
+      "result": "...                                                                      [100%]\n3 passed in 0.02s\n",
+      "next": "Result sent back to the model; it decides the next step."
+    },
+    {
+      "kind": "final",
+      "reason": "All checks passed successfully so we can report our findings.",
+      "next": "Report shown below."
+    }
+  ],
+  "model_calls": 3,
+  "tool_runs": 2,
+  "report": {
+    "requirement": "Return the number of tasks with done equal to True.",
+    "finding": "The test suite passed successfully with 3 passed tests, meaning the code meets all requirements.",
+    "beginner_explanation": "A test suite is like a set of automated quizzes for our code. All tests passed, which means the program correctly counts the completed tasks without any errors!",
+    "next_step": "refactoring: Add a test case for tasks missing the 'done' key to see how the function handles unexpected data.",
+    "limitation": "Passing supplied tests does not prove the program is perfect for every possible weird input."
+  },
+  "error": null,
+  "observed_status": "passed",
+  "excerpt": "...                                                                      [100%]\n3 passed in 0.02s"
+}
