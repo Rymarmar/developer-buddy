@@ -37,6 +37,23 @@ def clear_result():
     st.session_state.pop("replay", None)
 
 
+def plain_summary(status, excerpt):
+    """Plain-words line built ONLY from the real test output (not from the AI)."""
+    import re
+    passed = re.search(r"(\d+) passed", excerpt or "")
+    failed = re.search(r"(\d+) failed", excerpt or "")
+    if status.startswith("passed"):
+        n = passed.group(1) if passed else "all"
+        return f"Good news: {n} supplied test(s) passed. That is evidence the code meets those checks, not proof it is perfect."
+    if status.startswith("failed") and failed:
+        lines = re.findall(r"FAILED \S+::(\S+) - (.*)", excerpt or "")
+        detail = "; ".join(f"`{t}` ({m.strip()})" for t, m in lines)
+        return (f"Inspector Bugsby finished the investigation. {failed.group(1)} supplied test failed and "
+                f"{passed.group(1) if passed else 0} passed. A failed test means the code did not do what the "
+                f"requirement expects - it does not mean you clicked something wrong. Failing: {detail}")
+    return "The checks did not run properly, so this is not a confirmed bug in the sample program."
+
+
 st.session_state.setdefault("task", DEFAULT_TASK)
 st.title("🕵️ Inspector Bugsby, Bug Detective")
 st.write(
@@ -111,6 +128,7 @@ if res and res.get("case_id") == case_id:
         st.markdown(f"**Relevant requirement:** {r['requirement']}")
         st.markdown("#### 🔎 Observed evidence (from the real test run)")
         st.markdown(f"**Test status:** {res['observed_status']}")
+        st.info(plain_summary(res["observed_status"], res["excerpt"]))
         st.code(res["excerpt"], language="text")
         st.markdown("#### 💡 Interpretation and suggestions (from the AI)")
         st.markdown(f"**Most important finding:** {r['finding']}")
