@@ -26,6 +26,15 @@ def cache():
     return {}
 
 
+def fresh_enough(res, seconds=600):
+    """Only reuse a cached live result for 10 minutes; after that, run live again."""
+    from datetime import datetime
+    try:
+        return (datetime.now() - datetime.fromisoformat(res["timestamp"])).total_seconds() < seconds
+    except Exception:
+        return False
+
+
 def reset():
     for k in ("result", "replay"):
         st.session_state.pop(k, None)
@@ -76,7 +85,7 @@ if run:
     task = st.session_state["task"].strip() or DEFAULT_TASK
     key = (case_id, task, model)
     api_key = secret("GEMINI_API_KEY")
-    if key in cache():
+    if key in cache() and fresh_enough(cache()[key]):
         res = dict(cache()[key]); res["cached"] = True
         st.session_state["result"] = res
     elif not api_key:
